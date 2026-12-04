@@ -7,12 +7,15 @@ on:
         description: 'Pilih Versi OS Environment'
         required: true
         type: choice
-        default: 'macos-15'
+        default: 'ubuntu-xfce'
         options:
           - windows-latest
           - windows-2025
           - windows-2022
           - tiny11
+          - ubuntu-xfce
+          - ubuntu-lxqt
+          - ubuntu-mate
           - ubuntu-latest
           - ubuntu-24.04
           - ubuntu-22.04
@@ -31,18 +34,18 @@ on:
 
 jobs:
   deploy-workspace:
-    runs-on: ${{ (github.event.inputs.osChoice || 'macos-15') == 'tiny11' && 'ubuntu-22.04' || (github.event.inputs.osChoice || 'macos-15') }}
+    runs-on: ${{ ((github.event.inputs.osChoice || 'ubuntu-xfce') == 'tiny11' && 'ubuntu-22.04') || (((github.event.inputs.osChoice || 'ubuntu-xfce') == 'ubuntu-xfce' || (github.event.inputs.osChoice || 'ubuntu-xfce') == 'ubuntu-lxqt' || (github.event.inputs.osChoice || 'ubuntu-xfce') == 'ubuntu-mate') && 'ubuntu-24.04') || (github.event.inputs.osChoice || 'ubuntu-xfce') }}
     timeout-minutes: 360
 
     steps:
       - name: Menghubungkan ke ThyoCloud Service (Windows)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'windows') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'ubuntu-xfce', 'windows') }}
         shell: pwsh
         env:
           USER: ${{ github.event.inputs.customUsername || 'arselPC2' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'ubuntu-xfce' }}
           TIMEOUT_MIN: '360'
         run: |
           if (-not [string]::IsNullOrWhiteSpace($env:PASS)) { Write-Host "::add-mask::$env:PASS" }
@@ -75,14 +78,14 @@ jobs:
             exit 1
           }
 
-      - name: Menghubungkan ke ThyoCloud Service (Linux / Tiny11)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'ubuntu') || (github.event.inputs.osChoice || 'macos-15') == 'tiny11' }}
+      - name: Menghubungkan ke ThyoCloud Service (Linux / Ubuntu GUI / Tiny11)
+        if: ${{ startsWith(github.event.inputs.osChoice || 'ubuntu-xfce', 'ubuntu') || (github.event.inputs.osChoice || 'ubuntu-xfce') == 'tiny11' }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'arselPC2' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'ubuntu-xfce' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
@@ -107,13 +110,13 @@ jobs:
           fi
 
       - name: Menghubungkan ke ThyoCloud Service (macOS VNC)
-        if: ${{ startsWith(github.event.inputs.osChoice || 'macos-15', 'macos') }}
+        if: ${{ startsWith(github.event.inputs.osChoice || 'ubuntu-xfce', 'macos') }}
         shell: bash
         env:
           USER: ${{ github.event.inputs.customUsername || 'arselPC2' }}
           PASS: ${{ github.event.inputs.customPassword || '' }}
           REPO: ${{ github.event.repository.name }}
-          OS_TYPE: ${{ github.event.inputs.osChoice || 'macos-15' }}
+          OS_TYPE: ${{ github.event.inputs.osChoice || 'ubuntu-xfce' }}
           TIMEOUT_MIN: '360'
         run: |
           if [ -n "$PASS" ]; then echo "::add-mask::$PASS"; fi
